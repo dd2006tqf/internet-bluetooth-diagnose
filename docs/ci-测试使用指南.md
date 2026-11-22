@@ -89,14 +89,14 @@ ssh -t radxa@radxa-cubie-a7a.local 'sudo /home/radxa/weaknet/weaknet-test-full.s
 
 | 变量 | 默认值 | 说明 |
 |------|--------|------|
-| `CONTAINER` | `weaknet-arm64-dev` | ARM64 构建容器名 |
 | `BOARD` | `radxa@radxa-cubie-a7a.local` | 开发板 SSH 地址 |
 
 > 编译并行度由 `ci.sh` 内的 `-j$(nproc)` 决定（宿主机裸机原生交叉编译，
-> Clang + Bullseye Sysroot）。旧版 QEMU 模拟下必须 `-j1`，现已不再使用，
-> 不再有该限制。
-
-`CONTAINER` 变量仍保留在参数表中，但当前原生交叉编译路径不使用它。
+> Clang + Bullseye Sysroot），全量约 40 秒、增量 0.1~2 秒。
+> 旧版 QEMU 模拟下必须 `-j1`，该路径已整体废弃。
+>
+> **`CONTAINER` 变量已移除**（2026-11-22）：主路径不再使用任何构建容器，
+> 设置它不会有任何效果。
 
 示例：
 ```bash

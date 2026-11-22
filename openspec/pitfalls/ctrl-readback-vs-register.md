@@ -62,7 +62,7 @@ shutter = 0x03e8 = 1000
 # 0x015a/0x015b = shutter, 0x0160/0x0161 = VTS, 0x0162/0x0163 = HTS
 ```
 
-本仓库在 `docs/hardware/radxa-cubie-a7a/vin-references/imx219.c:316-350`
+本仓库在 `docs/hardware/radxa-cubie-a7a/bsp-vin/modules/sensor/imx219.c:316-350`
 有完整的曝光寄存器写路径（`sensor_s_exp_gain`），可据此反推寄存器与
 `info->exp` 的换算关系。
 

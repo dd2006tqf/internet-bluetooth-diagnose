@@ -1,7 +1,7 @@
 # 模式表声明的 fps 可以整条都是假的，而它恰好被下游原样转发
 
 > 发现于：2026-11-11
-> 位置：`docs/hardware/radxa-cubie-a7a/vin-references/imx219.c:877-899`（`sensor_win_sizes[]` 满分辨率条目）、`sensor_helper.c:892-927`（`sensor_g_parm` / `sensor_s_parm`）
+> 位置：`docs/hardware/radxa-cubie-a7a/bsp-vin/modules/sensor/imx219.c:877-899`（`sensor_win_sizes[]` 满分辨率条目）、`bsp-vin/modules/sensor/sensor_helper.c:892-927`（`sensor_g_parm` / `sensor_s_parm`）
 > 影响：丢帧率里 38.15% 是纯计算假象；`S_PARM` 是空操作，改帧率永远不生效；所有「本该收到 N 帧」的分母都不可信
 
 ## 现象

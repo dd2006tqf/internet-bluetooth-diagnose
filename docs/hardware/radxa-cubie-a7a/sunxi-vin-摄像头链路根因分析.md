@@ -2,7 +2,7 @@
 
 > 结论日期：2026-11-10（2026-11-11 更新）
 > 依据：`radxa/allwinner-bsp` 分支 `cubie-aiot-v1.4.6` 的 VIN 驱动源码
-> （本地副本在 `vin-references/`）+ 板端实测探针结果
+> （本地副本在 `bsp-vin/`；导航见 `vin-references/README.md`）+ 板端实测探针结果
 > 状态：**第一层根因已修复并真机验证通过；第二层卡点（TDM 几何不匹配）已从
 > 「零帧」收敛到「TDM 实测 1869x1063 ≠ 协商 1920x1080」，根因尚未证实。**
 > 官方 `gst-launch` 命令在本板同样拿不到帧。详见第七节。
@@ -308,16 +308,19 @@ ioctl(3, VIDIOC_STREAMON, [V4L2_BUF_TYPE_VIDEO_CAPTURE]) = 0
 
 ## 六、参考源
 
-本目录 `vin-references/` 是 `radxa/allwinner-bsp` 分支 `cubie-aiot-v1.4.6` 的
-原始源码副本（未修改），用于离线 diff 与行号引用：
+本目录 `bsp-vin/` 是 `radxa/allwinner-bsp` 分支 `cubie-aiot-v1.4.6` 的
+原始源码副本（未修改），用于离线 diff 与行号引用。下表是本文用到的锚点，
+旧路径 `vin-references/xxx.c` 与它们的行号完全一致（2026-11-22 已核对，
+重复副本已删，映射表见 `vin-references/README.md`）：
 
-| 文件 | 与本文相关的内容 |
+| 文件（相对 `bsp-vin/`） | 与本文相关的内容 |
 | --- | --- |
 | `vin.c` | `vin_md_prepare_pipeline`(83)、`vin_create_media_links`(2042)、`sensor_link_to_mipi_csi`(2028)、`vin_setup_default_links`(2226)、`__vin_subdev_set_power`(1084)、`vin_pipeline_s_power`(1139) |
-| `vin_video.c` | `vidioc_enum_framesizes`(727，返回 -1)、`vin_pipeline_try_format`(806，820 行 WARN_ON)、`__vin_set_fmt`(1095)、`vidioc_streamon`(2140)、`__vin_s_input`(2372)、`vidioc_s_input`(2493)、`vin_open`(3680)、`__vin_sensor_setup_link`(1982) |
-| `vin_core.c` | runtime PM resume 里的 pipeline open(1996) |
-| `imx219.c` | `sensor_power`(698，PWR_ON/STBY_ON)、`sensor_detect`、`sensor_init` |
-| `sensor_helper.c` | `sensor_enum_frame_size`（`win_size_num` 越界返回 `-EINVAL`） |
+| `vin-video/vin_video.c` | `vidioc_enum_framesizes`(727，返回 -1)、`vin_pipeline_try_format`(806，820 行 WARN_ON)、`__vin_set_fmt`(1095)、`vidioc_streamon`(2140)、`__vin_s_input`(2372)、`vidioc_s_input`(2493)、`vin_open`(3680)、`__vin_sensor_setup_link`(1982) |
+| `vin-video/vin_core.c` | runtime PM resume 里的 pipeline open(1996) |
+| `modules/sensor/imx219.c` | `sensor_power`(698，PWR_ON/STBY_ON)、`sensor_detect`、`sensor_init` |
+| `modules/sensor/sensor_helper.c` | `sensor_enum_frame_size`（`win_size_num` 越界返回 `-EINVAL`） |
+| `vin-tdm/tdm200/tdm200_reg.c` | 7.2 节的 `csic_tdm_rx_get_size()` / `csic_tdm_rx_get_hblank()`（TDM 硬件寄存器原值） |
 
 上游仓库：<https://github.com/radxa/allwinner-bsp>（分支 `cubie-aiot-v1.4.6`）
 

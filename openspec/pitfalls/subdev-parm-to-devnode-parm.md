@@ -1,7 +1,7 @@
 # 子设备的 s_parm 不生效，但父节点照样返回 rc=0
 
 > 发现于：2026-11-11
-> 位置：`docs/hardware/radxa-cubie-a7a/vin-references/vin_video.c:2557-2626`
+> 位置：`docs/hardware/radxa-cubie-a7a/bsp-vin/vin-video/vin_video.c:2557-2626`
 > 影响：`VIDIOC_S_PARM` 的成功返回值不能当作「帧率已改」的证据；任何依赖它的自动化配置都会被静默忽略
 
 ## 现象

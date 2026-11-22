@@ -284,6 +284,10 @@ WARN 判据是 `!sd`，与格式无关。
 | --- | --- |
 | `docs/hardware/radxa-cubie-a7a/sunxi-vin-摄像头链路根因分析.md` | 完整根因文档：6 段逐行证据 + 复验步骤 + 参考源索引 |
 | `docs/hardware/radxa-cubie-a7a/vin-references/` | BSP 源码只读副本（424 KB / 7 文件），供离线 diff 与后续排查 |
+
+> **2026-11-22 注记**：该目录的 7 份源码副本与后来入库的 `bsp-vin/` 同名文件
+> 逐字一致，已作为纯重复删除；目录现仅剩导航页 `README.md`（旧路径 → `bsp-vin/` 映射）。
+> 本轮所有代码锚点的行号在 `bsp-vin/` 中保持不变。
 | `openspec/tasks/2026-11-10-...`（本文件） | 三处旧结论加作废标记，新增本节 |
 
 > **为什么把厂商源码放进仓库**：本仓库此前无法回答「`EPERM` 从哪来」，
@@ -492,7 +496,7 @@ Could not request local forwarding.
    **已确认（第三轮）**：`vin_video.c:739-742` 的
    `vidioc_enum_framesizes()` 在 `v4l2_subdev_call(...)` 失败后 **`return -1`**。
    内核 `-1` 即 `-EPERM`。源码已入库，见
-   `docs/hardware/radxa-cubie-a7a/vin-references/vin_video.c`。
+   `docs/hardware/radxa-cubie-a7a/bsp-vin/vin-video/vin_video.c`。
 10. **~~`V4l2FrameSource` 缺 `VIDIOC_S_INPUT`，这是采集不通的直接原因。~~**
     **代码已修（第四轮）**，容错与验证表见「下一步」选项 A。
     源码侧已完全确认（`pipe.sd[VIN_IND_SENSOR]` 唯一填充入口是 `S_INPUT`）。
@@ -568,6 +572,7 @@ ioctl 的必要性」的典型误判。
 - `docs/hardware/radxa-cubie-a7a/sunxi-vin-摄像头链路根因分析.md` —— **本轮最重要产出**，
   VIN 驱动根因的完整逐行证据
 - `docs/hardware/radxa-cubie-a7a/vin-references/` —— BSP 源码只读副本
+  （2026-11-22 起仅剩导航页，源码统一在 `bsp-vin/`）
 - `openspec/tasks/2026-11-09-v4l2-dmabuf-and-media-topology.md`（本轮验证的对象）
 - `openspec/tasks/2026-11-09-v4l2-depth-tests-and-dequeue-latency-wiring.md`
 - `openspec/tasks/2026-11-08-stage2-overlay-drill-playbook.md`（overlay 演练手册，

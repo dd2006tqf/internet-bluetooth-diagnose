@@ -304,8 +304,11 @@ vinc = 323605 → 324057
 `tdm`（`5908000.tdm`）是 Level 触发的**错误类**中断，累计 801 次后静默，dmesg 里
 582 条 `hblank short` 正是它历史被触发的次数。逐帧推进的真值是 isp 与 vinc。
 
-后果不只是探针写错——`openspec/pitfalls/ribbon-contact-zero-frame-looks-like-software.md`
-里那张分诊表也照着错的判据写了。两处都已按实测改正。
+后果不只是探针写错——那张「三处中断看分诊」的表也照着错的判据写了。两处都已按实测改正。
+（当时指向的 `openspec/pitfalls/ribbon-contact-zero-frame-looks-like-software.md`
+在仓库里从未存在过；同族的假否定判据见
+`openspec/pitfalls/dmesg-not-history-and-nonmonotonic-counters.md`
+与 `openspec/pitfalls/proc-interrupts-irq-number-not-hwirq.md`。）
 
 **教训**：判据必须先在**已知健康**的样本上跑一遍，确认它不会命中。这次之所以能发现，
 是因为我把探针装到板子上真跑了一次；如果只做代码审查，这个错误会带着「已在真机验证」

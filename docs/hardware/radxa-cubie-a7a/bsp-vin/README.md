@@ -8,8 +8,8 @@
 
 ## 为什么要有这个目录
 
-已有 `../vin-references/` 是**按需摘录**的十来份关键文件。摘录的代价是：
-一旦排查走到摘录范围之外，就只能靠猜。
+2026-11-10 ~ 11-11 的排查原先只入库了**按需摘录**的十来份关键文件
+（`../vin-references/`）。摘录的代价是：一旦排查走到摘录范围之外，就只能靠猜。
 
 2026-11-16 就撞上了这个边界。当时要读 IMX219 的 MIPI PHY 状态，需要
 `CMB_PHY_CTL_REG_OFF` 等寄存器偏移定义，但它们在不曾摘录的
@@ -27,15 +27,19 @@
 | `vin_set_mclk_freq()`（24M/PLL 源选择逻辑） | `utility/vin_supply.c:267` |
 | D-PHY 完整寄存器表 | `vin-mipi/dphy/dphy_reg_i.h` |
 
-## 与 `vin-references/` 的分工
+## 与 `vin-references/` 的关系（2026-11-22 起）
+
+`vin-references/` 原先的 7 份源码副本与本目录同名文件**逐字一致**（sha256 核对），
+已作为纯重复删除。该目录现在只剩一个导航页 `README.md`：
 
 | 目录 | 定位 |
 | --- | --- |
-| `../vin-references/` | **精读笔记型**摘录：每份文件都带"为什么读它"的说明，配套 `README.md` 列结论 |
-| `bsp-vin/`（本目录） | **完整原文**：363 个文件全量，保证任何一层都能查到源码行 |
+| `../vin-references/` | **仅导航**：旧路径 → 本目录的映射表 + 已得结论清单 |
+| `bsp-vin/`（本目录） | **完整原文**：364 个文件全量，保证任何一层都能查到源码行 |
 
-两者不冲突。`vin-references/` 里已有的文件在本目录里有同一份原文，
-内容相同（同一分支同一版本）。
+历史文档里的 `vin-references/xxx.c:N` 锚点可以原样换成本目录的对应路径，
+行号不变（删除前已抽查 `imx219.c:877/316`、`sensor_helper.c:892`、
+`vin_video.c:2557/2570` 五处，全部落在同一行）。
 
 ## 目录结构
 
@@ -114,5 +118,5 @@ curl -sS "https://raw.githubusercontent.com/radxa/allwinner-bsp/cubie-aiot-v1.4.
 
 ## 更新方式
 
-上游有新分支时不覆盖本目录，另建 `bsp-vin-<branch>/`。原因同
-`vin-references/README.md`：结论必须能追溯到确切版本，覆盖会让旧结论失去锚点。
+上游有新分支时不覆盖本目录，另建 `bsp-vin-<branch>/`：结论必须能追溯到确切版本，
+覆盖会让旧结论失去锚点。

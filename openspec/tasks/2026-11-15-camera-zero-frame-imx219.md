@@ -296,7 +296,7 @@ clk_summary 也证实 `csi` / `isp` / `csi-mclk` 实际 enabled。
 
 ### 一个真实缺陷（但不是本次根因）
 
-`docs/hardware/radxa-cubie-a7a/vin-references/imx219.c:966` `sensor_reg_init()`：
+`docs/hardware/radxa-cubie-a7a/bsp-vin/modules/sensor/imx219.c:966` `sensor_reg_init()`：
 
 ```c
 ret = sensor_write_array(sd, sensor_default_regs, ARRAY_SIZE(sensor_default_regs));

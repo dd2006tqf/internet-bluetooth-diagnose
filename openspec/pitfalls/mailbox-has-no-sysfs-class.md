@@ -76,4 +76,5 @@ Linux 各子系统的 sysfs 暴露程度差异极大：有的建 class、有的�
 `*_register()` 里带 sysfs 初始化。或者干脆改用 `/proc/iomem` 这类
 **不依赖子系统实现细节**的证据。
 
-相关：[[kprobe-zero-count-false-negative]]
+相关：[[empty-dir-grep-false-negative]]（同族假否定：搜空目录得到 0 命中）、
+[[proc-interrupts-irq-number-not-hwirq]]（同族：按错的编号去查 `/proc/interrupts`）

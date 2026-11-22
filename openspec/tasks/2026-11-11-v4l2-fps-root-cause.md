@@ -67,7 +67,7 @@
 
 ### 根因
 
-`docs/hardware/radxa-cubie-a7a/vin-references/imx219.c:877-899` 的
+`docs/hardware/radxa-cubie-a7a/bsp-vin/modules/sensor/imx219.c:877-899` 的
 `sensor_win_sizes[]` 满分辨率条目同时声明了 `.pclk = 278MHz` 与
 `.fps_fixed = 30`。这两个数在算术上互相配平（`3444×2700×30 ≈ 279MHz`），
 所以读代码永远发现不了。而该模式的寄存器表只把 PLL 配到 MPY=54，

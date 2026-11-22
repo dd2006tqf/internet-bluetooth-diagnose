@@ -385,7 +385,7 @@ quick_brief: 严格按 OpenSpec 三阶段（Planner → Generator → Evaluator�
 ```
 1. 改代码
 2. 本地编译验证（x86: cmake 编译 + 单元测试）
-3. ARM64 编译（容器内 cmake -B build-arm64）
+3. ARM64 编译（宿主机原生交叉编译：`cmake -B build-arm64-native -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-arm64-cross.cmake -DBUILD_EBPF=ON`）
 4. 部署到开发板（rsync + 服务端启动 + eBPF 加载）
 5. 开发板测试通过 ✅
 6. git commit + git push → GitHub CI 作为最终安全网

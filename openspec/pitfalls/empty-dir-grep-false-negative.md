@@ -80,9 +80,11 @@ sudo grep -rl "Linux" "$K/Makefile" || echo "!! 阳性对照失败，搜索链�
 
 ## 边界
 
-- 这个坑与 `kprobe-zero-count-false-negative` 是同一族（**假否定**），
-  但成因不同：那篇是探针没装进去，本篇是**搜索目标本身为空**。
+- 与 **探针没装进去** 属于同一族（**假否定**），但成因不同：
+  那种情况是观测手段没接上，本篇是**搜索目标本身为空**。
   两者共同点是「失败形态与真实的零完全相同」。
+  该族的另一个实例见 `openspec/tasks/2026-11-16-bsp-vin-source-localization.md`
+  的「**探针装不上 ≠ 函数没被调用**」一节（当时尚未单独立篇）。
 - `find` 默认不跟随符号链接，也会制造同类假否定
   （见 `proc-device-tree-find-symlink`）。
 - **无法自动发现**：没有任何工具会在你搜空目录时提醒你。只能靠流程
@@ -103,8 +105,8 @@ sudo grep -rl "Linux" "$K/Makefile" || echo "!! 阳性对照失败，搜索链�
 
 ## 关联
 
-- [[kprobe-zero-count-false-negative]] — 同族：假否定，成因是探针没装进去
 - [[proc-device-tree-find-symlink]] — 同族：`find` 不跟随符号链接导致空结果
 - [[dmesg-not-history-and-nonmonotonic-counters]] — 同族：把可自愈故障读成「从未发生」
 - [[vin-log-compiled-out]] — 同族：观测通道整个是空的而不自知
+- [[journald-cr-message-blob]] — 同族：日志确实存在，但 `grep` 一条也匹配不到
 - `openspec/tasks/2026-11-19-a733-e902-bsp-support-verdict.md` — 本次结论的完整证据
