@@ -163,6 +163,36 @@ async def _edge_downlink_signer(request: Request):
 _api_deps.get_edge_downlink_signer = _edge_downlink_signer
 
 
+# 数据库：与对象存储同一个道理——真实 accessor 在未装配时抛 503
+# `database_unavailable`（**可重试**的依赖故障），不是 RuntimeError。
+#
+# 这个 shim **曾经漏掉过它**，代价是一次完整的服务不可用：路由模块在
+# `from industrial_ops_agent.api.dependencies import get_database` 处
+# 直接 ImportError，进程起不来，systemd 无限重启。错误信息是
+# `(unknown location)`，因为那个模块名指向的是本文件造出来的桩，而不是
+# 磁盘上的 dependencies.py——所以日志里看不到任何行号，很容易被误读成
+# 「文件被改坏了」。
+#
+# 教训：这个桩的导入清单**就是**路由模块的接口面，两者必须逐名对齐。
+# 新增路由依赖时，必须同时在这里补一个同名 accessor。
+async def _database(request: Request):
+    database = getattr(request.app.state, "database", None)
+    if database is None:
+        from industrial_ops_agent.api.errors import AppError
+
+        raise AppError(
+            status_code=503,
+            code="database_unavailable",
+            category="dependency",
+            message="Database service unavailable",
+            retryable=True,
+        )
+    return database
+
+
+_api_deps.get_database = _database
+
+
 # 对象存储：真实 accessor 在未装配时抛 503 `object_store_unavailable`
 # （**可重试**的依赖故障），不是 RuntimeError。排练环境装一个真实实现
 # （见 build_app 里的 InMemoryTenantObjectStore），所以这个兜底分支正常
