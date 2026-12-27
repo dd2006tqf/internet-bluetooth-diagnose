@@ -12,7 +12,7 @@ from hashlib import sha256
 from typing import Any, Protocol
 
 CONTENT_CREDENTIAL_REPORT_VERSION = "media-content-credential/v1"
-PLATFORM_SYNTHETIC_REVIEW_ASSERTION = "org.cppagan.industrial-ops.synthetic-review"
+PLATFORM_SYNTHETIC_REVIEW_ASSERTION = "org.industrialops.synthetic-review"
 SUPPORTED_CONTENT_CREDENTIAL_MIME_TYPES = frozenset(
     {
         "application/pdf",

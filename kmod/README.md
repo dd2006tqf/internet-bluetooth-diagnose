@@ -188,9 +188,8 @@ sudo rmmod weaknet_cpu_stat weaknet_softirq
 
 ## 三、相对参考实现的改造点
 
-参考实现是 `monitor_system` 的 `worker/src/kmod/cpu_stat_collector.c`
-（MIT，`cpp-agan-team/monitor_system`）。本目录**按目标结构重写，不复制源码**；
-源项目仅作规格参照，其 MIT 条款与署名在下方「来源与许可」一节保留。
+参考实现是 `monitor_system` 的 `worker/src/kmod/cpu_stat_collector.c`（MIT）。
+本目录**按目标结构重写，不复制源码**；源项目仅作规格参照。
 
 重写时逐项处理的问题（编号沿用讨论稿第五节）：
 
@@ -723,7 +722,7 @@ mainline 兼容 SoC 时的适配基座——这些能力已随源码移除，方
 
 设计参照：
 
-- `monitor_system`（MIT，`cpp-agan-team/monitor_system`）
+- `monitor_system`
   `worker/src/kmod/cpu_stat_collector.c`、`worker/src/kmod/softirq_collector.c`
 - Linux 内核 `kernel/sched/cputime.c`、`kernel/softirq.c`、`kernel/time/tick-sched.c`
 
