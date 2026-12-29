@@ -87,8 +87,12 @@ fi
 need_rebuild() {
     local f="$1"
     [[ -f "$f" ]] || return 0
-    file -b "$f" 2>/dev/null | grep -q 'x86-64' && return 1
-    return 0
+    file -b "$f" 2>/dev/null | grep -q 'x86-64' || return 0
+    # x86-64 也可能是从 glibc 更新的机器上带过来的缓存（旧云端 Ubuntu 24.04
+    # → WSL Ubuntu 22.04）：file 认得架构，但动态加载器找不到 GLIBC_2.38 这类
+    # 符号版本，跑起来直接报错。ldd 会把 "not found" 打出来，据此判不可用重编。
+    if ldd "$f" 2>&1 | grep -q 'not found'; then return 0; fi
+    return 1
 }
 
 if need_rebuild "$KDIR/scripts/basic/fixdep"; then

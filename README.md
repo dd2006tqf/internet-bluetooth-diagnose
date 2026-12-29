@@ -328,7 +328,7 @@ int main() {
 | [`docs/架构设计-模块与代码结构.md`](docs/架构设计-模块与代码结构.md) | 全局架构、线程模型、模块职责 |
 | [`docs/网络体验评价体系.md`](docs/网络体验评价体系.md) | SLE 分层评价模型 |
 | [`docs/网关动作目录版本契约.md`](docs/网关动作目录版本契约.md) | 白名单动作目录与版本契约 |
-| [`docs/交叉编译与开发板部署.md`](docs/交叉编译与开发板部署.md) / [`docs/云端开发环境与开发板部署.md`](docs/云端开发环境与开发板部署.md) | 构建与部署 |
+| [`docs/交叉编译与开发板部署.md`](docs/交叉编译与开发板部署.md) / [`docs/WSL开发环境与开发板部署.md`](docs/WSL开发环境与开发板部署.md) | 构建与部署（WSL 环境） |
 | [`docs/OTA固件更新与安全发布指南.md`](docs/OTA固件更新与安全发布指南.md) | OTA 全链路与安全发布 |
 | [`docs/蓝牙监控优化实现方案.md`](docs/蓝牙监控优化实现方案.md) | 蓝牙子系统设计史与板端实测结论 |
 | [`docs/weaknet_cli_usage.md`](docs/weaknet_cli_usage.md) | 调参 CLI 使用手册 |

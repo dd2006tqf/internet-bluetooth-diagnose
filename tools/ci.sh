@@ -140,7 +140,7 @@ info "使用宿主机裸机原生交叉编译 (Clang + Bullseye Sysroot, -j$(npr
 
     echo "--- CMake 配置（宿主机原生交叉编译）---"
     cmake -B build-arm64-native \
-          -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-arm64-cross.cmake \
+          -DCMAKE_TOOLCHAIN_FILE="${ROOT}/cmake/toolchain-arm64-cross.cmake" \
           -DCMAKE_BUILD_TYPE=Debug \
           -DBUILD_EBPF=ON 2>&1
 
@@ -160,7 +160,7 @@ info "使用宿主机裸机原生交叉编译 (Clang + Bullseye Sysroot, -j$(npr
     DASHBOARD_BIN="build-qt-dashboard-arm64/weaknet_dashboard"
     echo "--- 交叉编译 Qt 看板 ---"
     if cmake -S qt_dashboard -B build-qt-dashboard-arm64 \
-             -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-arm64-cross.cmake \
+             -DCMAKE_TOOLCHAIN_FILE="${ROOT}/cmake/toolchain-arm64-cross.cmake" \
              -DCMAKE_BUILD_TYPE=Debug \
              -DWEAKN_DASHBOARD_WITH_UI=ON \
              -DWEAKNET_CLIENT_LIB="${ROOT}/build-arm64-native/client/lib/libweaknet.so" \

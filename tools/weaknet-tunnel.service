@@ -1,5 +1,14 @@
 [Unit]
 Description=WeakNet Reverse SSH Tunnel to Cloud Server
+# ---------------------------------------------------------------------------
+# 2026-12-28 起本地部署**默认不再使用本单元**：开发机已搬回本机 WSL2，板子与
+# Windows 主机在同一局域网，直接 `ssh radxa@<板子IP>` 即可，不需要反向隧道。
+# 保留它是为了「板子在外网、开发机在本地」的异地调试场景。
+#
+# 真要重新启用时，`ExecStart` 末尾的 `ubuntu@81.71.76.133` 必须换成新的落点
+# 主机；其余参数（只做 -R 不加 -L、KillMode=control-group、
+# StartLimitIntervalSec=0、ConnectTimeout=10）的取舍原因见下方注释，别凭直觉改。
+# ---------------------------------------------------------------------------
 After=network-online.target
 Wants=network-online.target
 

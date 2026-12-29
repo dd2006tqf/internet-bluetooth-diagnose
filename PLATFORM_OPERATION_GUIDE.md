@@ -10,23 +10,22 @@
 
 ```
 +-----------------------------------------------------------------------------------+
-|                    【中心云 / 云端服务器】(Ubuntu 24.04, 81.71.76.133)              |
+|                【开发机 / 本机 WSL2】Ubuntu 22.04.5，8 核 / 7.4 GiB                |
 |                                                                                   |
 |   1. 网络保障云端服务 (systemd: weaknet-cloud-api)                                 |
 |      - 入口: Large-Model-Application/scripts/rehearsal_server.py                  |
 |      - 监听: 0.0.0.0:8000，前缀 /api/v1                                          |
 |      - PostgreSQL (weaknet-postgres 容器, 127.0.0.1:5432/industrial_ops)          |
 |      - .env 提供 IOAP_MODEL_GATEWAY_*（UpstreamCouncilClient 直连中转站）与        |
-|        REHEARSAL_EDGE_TOKEN（X-Edge-Token 校验值，不入库；2026-10-09 起          |
-|        从 systemd unit 明文迁入）                                                |
+|        REHEARSAL_EDGE_TOKEN（X-Edge-Token 校验值，不入库）                        |
 |                                                                                   |
-|   2. 构建容器 (常驻)                                                              |
-|      - weaknet-arm64-dev：ARM64 QEMU 模拟编译环境                                 |
-|      - 绑定挂载仓库 → /src                                                       |
+|   2. 项目路径                                                                     |
+|      - /home/tqf/projects/个人学习/AI-powered-Network-Diagnostics                  |
+|      - tina-sdk/ 为 A733 板级固件 SDK（已 git 忽略）                               |
 |                                                                                   |
-|   3. 反向隧道落点                                                                 |
-|      - 127.0.0.1:22222 ← 板端 weaknet-tunnel.service 主动拨入                      |
-|      - ssh board 即可登板（~/.ssh/config 已配别名）                                |
+|   3. 与板子的连接                                                                 |
+|      - 同一局域网 → 直连板子 IP:22（不再需要反向隧道）                             |
+|      - 板端上行 → Windows局域网IP:8000 → netsh portproxy → WSL:8000               |
 +-----------------------------------------------------------------------------------+
                                       ▲
                                       │ 上行遥测/事件 (Ed25519 签名)
@@ -36,104 +35,84 @@
 |                        【边缘端 / Radxa Cubie A7A 开发板】                         |
 |                                                                                   |
 |   4. WeakNet 内核网络监测服务 (systemd: weaknet-server)                            |
-|      - 10 个 eBPF 内核级探针（详见 docs/架构设计-模块与代码结构.md）                                |
-|      - C++ 弱网多维评估引擎（SLE 评估矩阵，每 15 秒发布不可变评估快照）               |
+|      - 10 个 eBPF 内核级探针（详见 docs/架构设计-模块与代码结构.md）                |
+|      - C++ 弱网多维评估引擎（SLE 评估矩阵，每 15 秒发布不可变评估快照）             |
 |      - 本地 SQLite 历史持久化 (/home/radxa/weaknet/data/history.db)                |
 |      - 遥测上报器 (EdgeTelemetryExporter: libcurl + Ed25519 签名)                  |
-|      - 网络代次持久化 (NetworkEpochStore: 消除重启后上行遥测静默丢弃)                |
-|      - 下行控制回执 (Pull-on-Upload 随路拉取 + 白名单热更新 + 签名回执)              |
+|      - 网络代次持久化 (NetworkEpochStore: 消除重启后上行遥测静默丢弃)               |
+|      - 下行控制回执 (Pull-on-Upload 随路拉取 + 白名单热更新 + 签名回执)             |
 |                                                                                   |
-|   5. 反向隧道服务 (systemd: weaknet-tunnel.service)                             |
-|      - ssh -R 22222:127.0.0.1:22 → 云端，Restart=always 自动重连                   |
+|   5. 反向隧道服务 (systemd: weaknet-tunnel.service)                                |
+|      - 已废弃：同局域网直连即可，unit 仅作异地调试备选                              |
 +-----------------------------------------------------------------------------------+
-```
 
 ### 关键路径前缀
 
-云端 API 所有路由挂载在 `/api/v1` 前缀下（`rehearsal_server.py` / `api/app.py` 均以此 prefix 挂载）。板端上行地址为 `http://<云端>:8000/api/v1/network/edge/*`。
+云端 API 所有路由挂载在 `/api/v1` 前缀下（`rehearsal_server.py` / `api/app.py` 均以此 prefix 挂载）。板端上行地址为 `http://<Windows局域网IP>:8000/api/v1/network/edge/*`（由 Windows 侧 portproxy 转进 WSL）。
 
 ---
 
 ## 二、 网络连通方案（关键前置条件）
 
+> **2026-12-28 起部署环境从公有云迁到本机 WSL2。** 拓扑细节见
+> `docs/WSL开发环境与开发板部署.md`；旧的云端 + 反向隧道方案存档在该文附录。
+
 ### 拓扑背景
-- **开发板** 位于家庭局域网（NAT 后），无公网地址，云端无法主动连入。
-- **云端服务器** 是公网可达的轻量云主机（`81.71.76.133`），板子有正常出网能力。
-- **方案**：板端 `weaknet-tunnel.service` 主动建立 `ssh -R 22222:127.0.0.1:22` 反向隧道，云端通过 `127.0.0.1:22222` 访问板端 SSH。隧道只绑定回环地址，不对公网暴露。
-- **只做 `-R`，不要加 `-L`**：曾配置的 `-L 8000:127.0.0.1:8000 -L 8090:127.0.0.1:8090` 与隧道本身无关，但配合 `ExitOnForwardFailure=yes` 后只要板端 8000 被占用就会让整条隧道 `exit 255` 进入重启循环，云端 22222 永远绑定不上。2026-11-10 实测事故即由此触发（云端侧 8000/8090 当时本就没有服务在听）。若真要把板端端口暴露给云端，**另开独立 unit**。
-- **只允许一个隧道服务**：旧的 `cloud-tunnel.service` 与新的 `weaknet-tunnel.service` 若同时存在会互抢端口，后启动者反复重启，云端反向端口随之失效，表现为 `ssh board` 全面连不上。以 `weaknet-tunnel.service` 为唯一单元，旧单元须 `systemctl disable --now cloud-tunnel.service`。
-- **`KillMode` 必须是 `control-group`**：`KillMode=process` 下 `systemctl restart` 只杀主进程，云端 sshd 侧的旧转发会话会继续 ESTAB 存活数小时，新隧道建立不起来。隧道是「要么整条可用、要么整条重建」的设施，重启语义必须彻底。
+- **开发机**：Windows + WSL2（NAT 网络，`172.27.x.x`），项目位于
+  `/home/tqf/projects/个人学习/AI-powered-Network-Diagnostics`。
+- **开发板**：与 Windows 主机在**同一局域网**，有可路由的局域网地址。
+- **方案**：WSL 直接 `ssh radxa@<板子IP>`（出方向不受 NAT 限制）；
+  板端访问 8000 走「Windows 局域网IP:8000 → `netsh portproxy` → WSL:8000」。
+- **反向隧道不再需要**：`weaknet-tunnel.service` 保留在 `tools/` 里作为历史实现，
+  默认不部署。它的取舍原因（只做 `-R` 不加 `-L`、`KillMode=control-group`、
+  `StartLimitIntervalSec=0`）写在 unit 注释里，将来异地部署重启它时仍要遵守。
+- **不要依赖 mDNS 名**：`radxa-cubie-a7a.local` 在 WSL2 NAT 下基本解析不了，
+  `ci.sh` 的 `ping ${BOARD#*@}` 会直接失败。统一用 IP 或 `board` 别名。
 
-### 隧道服务（板端）
-
-```ini
-# /etc/systemd/system/weaknet-tunnel.service
-[Unit]
-Description=WeakNet Reverse SSH Tunnel to Cloud Server
-After=network-online.target
-Wants=network-online.target
-# 关闭启动限流：隧道是运维通道本身，它断了我没法用隧道以外的手段及时发现。
-# 网络恢复多久就重试多久，不靠「10s 窗口内恰好凑不满 5 次」这种脆弱推论。
-StartLimitIntervalSec=0
-
-[Service]
-Type=simple
-User=radxa
-# ConnectTimeout=10：WiFi「关联上了但上行黑洞」时，没有它 ssh 会挂在内核
-# TCP 建连超时上（tcp_retries2=15，可达数分钟），期间单元一直是 activating，
-# Restart=always 帮不上忙，且日志零输出。
-ExecStart=/usr/bin/ssh -i /home/radxa/.ssh/id_cloud_tunnel -N \
-    -o ConnectTimeout=10 \
-    -o ServerAliveInterval=10 -o ServerAliveCountMax=3 \
-    -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=accept-new \
-    -o TCPKeepAlive=yes \
-    -R 22222:127.0.0.1:22 \
-    ubuntu@81.71.76.133
-Restart=always
-RestartSec=3
-KillMode=control-group
-
-[Install]
-WantedBy=multi-user.target
-```
-
-> 权威副本在仓库 `tools/weaknet-tunnel.service`（带完整事故注释），
-> 部署时由 `tools/ci.sh` 同步到板端，**不要手工改板端文件**。
-
-### 云端访问板端
+### 板端 SSH 别名（开发机侧）
 
 ```bash
-ssh board                          # ~/.ssh/config 已配 Host board → 127.0.0.1:22222
-ssh board 'systemctl status weaknet-tunnel.service'   # 检查隧道服务状态
-ssh board 'sudo systemctl restart weaknet-tunnel.service'  # 重启隧道
+cat >> ~/.ssh/config <<'EOF'
+Host board
+    HostName <板子IP>
+    User radxa
+    IdentityFile ~/.ssh/id_board
+    StrictHostKeyChecking accept-new
+EOF
+
+ssh board 'uname -m'          # 期望 aarch64
 ```
 
-> **隧道健康判定**：不要用「端口在 listen」或「`ssh` 能登录」当判据。
-> 2026-11-10 出现过三次「端口在听、TCP 能建连、但等不到 SSH banner」的半死态，
-> 此时客户端侧一切探测都正常。正确判据是**读到板端 sshd 的 banner**。
->
-> ⚠️ **探测必须走云端回环，不能直连公网地址。** sshd 的 `GatewayPorts`
-> 默认是 `no`，于是 `-R 22222:127.0.0.1:22` 只把端口绑在**云端回环**上：
->
-> ```
-> LISTEN 0 128  127.0.0.1:22222  0.0.0.0:*
-> LISTEN 0 128      [::1]:22222     [::]:*
-> ```
->
-> 公网网卡上没有监听者，**板端连 `81.71.76.133:22222` 在隧道完全健康时
-> 也必然超时**。2026-11-18 板端探针第一版就是这样写的，把一条好隧道判成了
-> 不健康 —— 又是一次「判据在两种状态下输出相同」。
->
-> 正确形式是 `ssh -W 127.0.0.1:22222`：让云端 sshd 代连它自己的回环端口，
-> 那条连接正好落在 `-R` 的监听 socket 上，一路转发回板端 22：
->
-> ```
-> 板端 ssh 客户端 → 云端 :22 → cloud sshd direct-tcpip 通道
->   → 云端 127.0.0.1:22222（-R 的监听点）→ 反向通道
->   → 板端 127.0.0.1:22 → 板端 sshd 的 banner
-> ```
+### 板端上行 8000 的入方向转发（Windows 侧，管理员）
 
-### 隧道健康的双向守护（云端 + 板端各一半）
+```powershell
+# 先取 WSL 的地址（每次重启可能变）
+wsl -d Ubuntu-22.04 -- hostname -I
+
+netsh interface portproxy add v4tov4 listenport=8000 listenaddress=0.0.0.0 `
+  connectport=8000 connectaddress=<WSL IP>
+New-NetFirewallRule -DisplayName "WSL 8000" -Direction Inbound -LocalPort 8000 `
+  -Protocol TCP -Action Allow
+```
+
+> 检查与更新：`netsh interface portproxy show v4tov4`，
+> IP 变了就 `netsh interface portproxy set v4tov4 ...` 改一条，不要重复 add。
+> 板端验证：
+> `curl -s -o /dev/null -w "%{http_code}" http://<Windows局域网IP>:8000/api/v1/network/edge/telemetry`
+> 期望 `401`（端点存在、缺签名），不是 `000`。
+
+### 健康判据
+
+不要用「端口在 listen」或「ssh 能登录」当判据。历史上出现过「端口在听、
+TCP 能建连、但等不到 SSH banner」的半死态，客户端侧探测全部正常。
+本地直连时，`ssh -vv board` 里出现 `Remote protocol version` 才算通；
+端口转发链路则要读到服务端的真实响应体，而不是只看 TCP 建连。
+
+### 隧道健康的双向守护（已废弃，仅异地部署时参考）
+
+> **2026-12-28 起本地部署不再使用反向隧道**，本节与 `tools/tunnel_guard.sh`、
+> `tools/tunnel_probe.sh` 只在「板子在外网、开发机在本地」的异地场景才有意义。
+> 本地开发可以整段跳过。
 
 半死状态**两侧都无法单靠自己发现**，必须各补一半：
 
@@ -285,7 +264,7 @@ sudo systemctl restart weaknet-cloud-api.service
 sudo journalctl -u weaknet-cloud-api.service -f
 ```
 
-服务单元位于 `/etc/systemd/system/weaknet-cloud-api.service`，以 `User=ubuntu` 运行，工作目录为 `Large-Model-Application/`，通过 `EnvironmentFile=Large-Model-Application/.env` 注入模型网关配置。
+服务单元位于 `/etc/systemd/system/weaknet-cloud-api.service`，以 `User=tqf` 运行（2026-12-28 迁移到 WSL 时由旧云端的 `User=ubuntu` 改写），工作目录为 `Large-Model-Application/`，通过 `EnvironmentFile=Large-Model-Application/.env` 注入模型网关、数据库连接（本机 PostgreSQL 16 的 `industrial_ops` 库）、`REHEARSAL_EDGE_PUBLIC_KEY`、`REHEARSAL_OBJECT_STORE_DIR`（`/var/lib/weaknet-cloud/objects`）等全部运行时变量；`Wants=postgresql.service` 随库启动。Python 3.12 环境在 `Large-Model-Application/.venv`（`uv` 按 `uv.lock --frozen` 重建）。
 
 ### 2. 编译并部署开发板边缘端
 
@@ -390,8 +369,8 @@ journalctl -u weaknet-tunnel.service -n 30
 # 确认旧隧道单元没有并存（并存 = 互抢端口）
 systemctl is-enabled cloud-tunnel.service   # 期望：disabled
 
-# 检查板子出网是否正常
-curl -s -o /dev/null -w "%{http_code}" http://81.71.76.133
+# 检查板子到开发机的上行是否可达（应返回 HTTP 码而不是 000）
+curl -s -o /dev/null -w "%{http_code}" http://<Windows局域网IP>:8000/api/v1/network/edge/telemetry
 ```
 
 **恢复**：

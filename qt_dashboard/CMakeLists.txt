@@ -232,7 +232,7 @@ if(WEAKN_DASHBOARD_WITH_UI)
     # RPATH 必须是 `$ORIGIN` 相对路径，不能留构建期绝对路径。
     #
     # 交叉编译时 CMake 会把 `-DWEAKNET_CLIENT_LIB=/宿主机/绝对/path/libweaknet.so`
-    # 那条路径写进 RUNPATH（实测：`/home/ubuntu/个人学习/.../build-arm64-native/
+    # 那条路径写进 RUNPATH（实测：`/home/tqf/projects/个人学习/.../build-arm64-native/
     # client/lib`）。它在本机让二进制可跑，但拷到板端就是一条不存在的路径
     # ——而 libweaknet.so 在板端装在 `/usr/local/lib`，ldconfig 已覆盖，
     # 所以正常情况不报错；一旦换成装在 release 目录里（`client/lib/`）就
